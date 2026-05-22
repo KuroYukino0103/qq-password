@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>QQ群验证</title>
+
+<!--
+=====================================
+Cloudflare Turnstile官方JS
+不要修改下面这行
+=====================================
+-->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#ffffff;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:380px;
+text-align:center;
+}
+
+.card{
+background:#fff;
+padding:30px;
+border-radius:20px;
+box-shadow:
+0 5px 20px rgba(0,0,0,.08);
+}
+
+.title{
+font-size:18px;
+margin-bottom:25px;
+color:#333;
+}
+
+.password-card{
+display:none;
+animation:fadeIn .4s;
+}
+
+.password{
+font-size:28px;
+font-weight:bold;
+color:#222;
+margin:25px 0;
+word-break:break-all;
+}
+
+.copy-btn{
+width:100%;
+border:none;
+background:#1677ff;
+color:white;
+font-size:17px;
+padding:14px;
+border-radius:12px;
+cursor:pointer;
+transition:.2s;
+}
+
+.copy-btn:active{
+transform:scale(.96);
+filter:brightness(.85);
+}
+
+.tip{
+margin-top:18px;
+font-size:13px;
+color:#666;
+}
+
+.toast{
+position:fixed;
+left:50%;
+bottom:80px;
+transform:translateX(-50%);
+background:rgba(0,0,0,.85);
+color:white;
+padding:12px 18px;
+border-radius:30px;
+font-size:14px;
+
+opacity:0;
+pointer-events:none;
+transition:.3s;
+}
+
+.toast.show{
+opacity:1;
+}
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0px);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 验证区域 -->
+<div class="card" id="verifyBox">
+
+<div class="title">
+请完成下方验证，获取入群密码
+</div>
+
+<!--
+=====================================
+
+把下面：
+你的_Site_Key
+
+替换成Cloudflare后台获得的Site Key
+
+例如：
+0x4AAAAAxxxxxxxxxxxxxx
+
+=====================================
+-->
+
+<div
+class="cf-turnstile"
+data-sitekey="0x4AAAAAADUPZ5VUBo5fPZ4w"
+data-callback="verifySuccess">
+</div>
+
+</div>
+
+
+<!-- 密码区域 -->
+<div class="card password-card" id="passwordBox">
+
+<div class="password" id="pwd">
+Aerfa*13011
+</div>
+
+<button
+class="copy-btn"
+onclick="copyPassword()">
+
+复制密码
+
+</button>
+
+<div class="tip">
+请回QQ群输入上方密码加入
+</div>
+
+</div>
+
+</div>
+
+
+<div class="toast" id="toast">
+✅ 已复制到剪贴板
+</div>
+
+
+<script>
+
+/*
+验证成功回调
+自动隐藏验证区域
+显示密码区域
+*/
+
+function verifySuccess(){
+
+document.getElementById(
+"verifyBox"
+).style.display="none";
+
+document.getElementById(
+"passwordBox"
+).style.display="block";
+
+}
+
+
+
+/*
+复制密码
+兼容：
+Clipboard API
++旧浏览器降级方案
+*/
+
+function copyPassword(){
+
+const text=
+document.getElementById(
+"pwd"
+).innerText;
+
+
+/*
+优先现代API
+*/
+
+if(navigator.clipboard){
+
+navigator.clipboard.writeText(text)
+
+.then(()=>{
+showToast();
+})
+
+.catch(()=>{
+fallbackCopy(text);
+});
+
+}else{
+
+fallbackCopy(text);
+
+}
+
+}
+
+
+
+/*
+旧浏览器兼容
+*/
+
+function fallbackCopy(text){
+
+const input=
+document.createElement(
+"textarea"
+);
+
+input.value=text;
+
+document.body.appendChild(
+input
+);
+
+input.select();
+
+document.execCommand(
+"copy"
+);
+
+document.body.removeChild(
+input
+);
+
+showToast();
+
+}
+
+
+
+/*
+底部提示
+*/
+
+function showToast(){
+
+const toast=
+document.getElementById(
+"toast"
+);
+
+toast.classList.add(
+"show"
+);
+
+setTimeout(()=>{
+
+toast.classList.remove(
+"show"
+);
+
+},2000);
+
+}
+
+</script>
+
+</body>
+</html>
